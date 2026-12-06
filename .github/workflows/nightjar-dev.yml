@@ -25,8 +25,8 @@ jobs:
             sudo pkg install -y git rust pkgconf php84 php84-simplexml bash
             git clone https://gitlab.com/team-olilo/pulse-agent-opnsense.git nightjar
             cd nightjar
-            git checkout --detach edf4d37404c71cb1c91222d25d5aa39b35fe2236
-            test "$(git rev-parse HEAD)" = "edf4d37404c71cb1c91222d25d5aa39b35fe2236"
+            git checkout --detach bae0046a3fc28e574d90952d35b79c8361e7d63b
+            test "$(git rev-parse HEAD)" = "bae0046a3fc28e574d90952d35b79c8361e7d63b"
             sh scripts/prepare-nightjar-agent.sh
             cargo test --locked --all-targets --manifest-path src/agent/Cargo.toml
             sh scripts/test-fib-suite.sh
@@ -37,8 +37,8 @@ jobs:
             cd ..
             git clone https://gitlab.com/team-olilo/pulse-agent-opnsense.git nightjar-package
             cd nightjar-package
-            git checkout --detach edf4d37404c71cb1c91222d25d5aa39b35fe2236
-            test "$(git rev-parse HEAD)" = "edf4d37404c71cb1c91222d25d5aa39b35fe2236"
+            git checkout --detach bae0046a3fc28e574d90952d35b79c8361e7d63b
+            test "$(git rev-parse HEAD)" = "bae0046a3fc28e574d90952d35b79c8361e7d63b"
             sh scripts/prepare-nightjar-agent.sh
             sh scripts/build.sh --dev
             for package in dist/*.pkg; do
@@ -50,7 +50,7 @@ jobs:
       - name: Upload unpublished package
         uses: actions/upload-artifact@v4
         with:
-          name: nightjar-dev-edf4d374
+          name: nightjar-dev-bae0046a
           path: nightjar-package/dist/
           if-no-files-found: error
           retention-days: 14
