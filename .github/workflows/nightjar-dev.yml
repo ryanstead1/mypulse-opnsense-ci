@@ -1,0 +1,43 @@
+name: Nightjar native development package
+on:
+  push:
+    branches: [nightjar-dev-build]
+    paths: ['.github/workflows/nightjar-dev.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Native FreeBSD build
+        uses: cross-platform-actions/action@v1.5.0
+        with:
+          operating_system: freebsd
+          architecture: x86-64
+          version: '15.1'
+          memory: 6G
+          cpu_count: 2
+          sync_files: true
+          run: |
+            set -eu
+            sudo pkg install -y git rust pkgconf php84 php84-simplexml bash
+            git clone https://gitlab.com/team-olilo/pulse-agent-opnsense.git nightjar
+            cd nightjar
+            git checkout --detach 9166acb0cc2cba532547bcc786312c20cc9d7846
+            test "$(git rev-parse HEAD)" = "9166acb0cc2cba532547bcc786312c20cc9d7846"
+            sh scripts/build-dev-candidate.sh
+            for package in dist/*.pkg; do
+              test -f "$package"
+              test "$(sha256 -q "$package")" = "$(sed -n 's/^package_sha256=//p' "$package.build-info.txt")"
+              cat "$package.build-info.txt"
+              pkg info -F "$package"
+            done
+      - name: Upload unpublished package
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightjar-dev-9166acb0
+          path: nightjar/dist/
+          if-no-files-found: error
+          retention-days: 14
