@@ -27,7 +27,20 @@ jobs:
             cd nightjar
             git checkout --detach 9166acb0cc2cba532547bcc786312c20cc9d7846
             test "$(git rev-parse HEAD)" = "9166acb0cc2cba532547bcc786312c20cc9d7846"
-            sh scripts/build-dev-candidate.sh
+            sh scripts/prepare-nightjar-agent.sh
+            cargo test --locked --all-targets --manifest-path src/agent/Cargo.toml
+            sh scripts/test-fib-suite.sh
+            echo "Post-test source status:"
+            git status --porcelain --untracked-files=all --ignore-submodules=all
+            git diff --exit-code --ignore-submodules=all HEAD --
+            test -z "$(git -C src/agent status --porcelain --untracked-files=all)"
+            cd ..
+            git clone https://gitlab.com/team-olilo/pulse-agent-opnsense.git nightjar-package
+            cd nightjar-package
+            git checkout --detach 9166acb0cc2cba532547bcc786312c20cc9d7846
+            test "$(git rev-parse HEAD)" = "9166acb0cc2cba532547bcc786312c20cc9d7846"
+            sh scripts/prepare-nightjar-agent.sh
+            sh scripts/build.sh --dev
             for package in dist/*.pkg; do
               test -f "$package"
               test "$(sha256 -q "$package")" = "$(sed -n 's/^package_sha256=//p' "$package.build-info.txt")"
@@ -38,6 +51,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: nightjar-dev-9166acb0
-          path: nightjar/dist/
+          path: nightjar-package/dist/
           if-no-files-found: error
           retention-days: 14
